@@ -1,5 +1,4 @@
 // ---------------------- Definitions ----------------------------
-effect Return[A](v: A): Unit
 extern type BigInt
 
 // ------------------------ Other ------------------------------
@@ -34,12 +33,13 @@ def infixEq(left: XY, right: XY): Bool =
 
 def infixEq(left: List[XY], right: List[XY]): Bool = {
   with on[OutOfBounds].default{false}
-  var v = left.size == right.size
-  left.foreachIndex{ (idx,xy){ctrl} =>
-    if (not(v)) ctrl.break()
-    v = (xy == right.get(idx))
+  catch {
+    if (left.size != right.size) do throw(false)
+    left.foreachIndex{ (idx,xy) =>
+      if (not(xy == right.get(idx))) do throw(false)
+    }
+    true
   }
-  v
 }
 
 def removeDuplicates(list: List[XY]) =
@@ -109,12 +109,12 @@ def infixEq(left: Cell, right: Cell): Bool =
 record CellDict[A](items: List[(XY,A)], default: A)
 
 def get[A](dict: CellDict[A], key: XY): A =
-  try {
+  catch {
     dict.items.foreach{ case (k,v) =>
-      if (k == key) do Return(v)
+      if (k == key) do throw(v)
     }
     dict.default
-  } with Return[A] {v => v}
+  }
 
 def set[A](dict: CellDict[A], key: XY, newV: A): CellDict[A] = {
   var found = false
